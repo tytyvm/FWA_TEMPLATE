@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Training Program</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #242424;
+            --bg-card: #2a2a2a;
+            --bg-elevated: #333333;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #666666;
+            --border: #3a3a3a;
+            --accent: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding-bottom: 70px;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        header {
+            background: var(--bg-secondary);
+            padding: 1rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: -0.5px;
+        }
+
+        .header-back {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 0.5rem;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .header-back.visible {
+            display: flex;
+        }
+
+        .header-menu {
+            display: flex;
+            gap: 5px;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .header-menu span {
+            width: 20px;
+            height: 2px;
+            background: var(--text-secondary);
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 0;
+            z-index: 100;
+            border-top: 1px solid var(--border);
+        }
+
+        nav button {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            transition: color 0.2s;
+        }
+
+        nav button.active {
+            color: var(--text-primary);
+        }
+
+        nav button svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        /* Main Content */
+        main {
+            padding: 1.25rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Program Selection Cards */
+        .program-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .program-card {
+            background: var(--bg-card);
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            border: 1px solid var(--border);
+        }
+
+        .program-card:hover {
+            background: var(--bg-elevated);
+        }
+
+        .program-card-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .program-card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .program-card-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* Week Selector */
+        .week-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .week-btn {
+            padding: 0.6rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .week-btn:hover {
+            background: var(--bg-elevated);
+        }
+
+        .week-btn.active {
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            border-color: var(--text-primary);
+        }
+
+        .week-content {
+            display: none;
+        }
+
+        .week-content.active {
+            display: block;
+        }
+
+        /* Document Card */
+        .doc-card {
+            background: var(--bg-card);
+            margin-bottom: 1.25rem;
+            border: 1px solid var(--border);
+        }
+
+        .doc-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .doc-header-left {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .doc-header-right {
+            text-align: right;
+        }
+
+        .doc-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .doc-page {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: var(--bg-elevated);
+            padding: 1rem;
+            margin: 1rem;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            min-width: 100px;
+            color: var(--text-secondary);
+        }
+
+        .info-value {
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+
+        /* Workout Section */
+        .workout-section {
+            padding: 1rem;
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .section-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .exercise-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .exercise-name {
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .exercise-details {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .exercise-note {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-top: 0.25rem;
+        }
+
+        /* Document Footer */
+        .doc-footer {
+            padding: 0.75rem 1rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .doc-footer-day {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        /* Start Button */
+        .start-btn {
+            display: block;
+            width: calc(100% - 2rem);
+            margin: 0 1rem 1rem;
+            padding: 0.875rem;
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            border: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .start-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Section Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .page-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.6rem 1.25rem;
+            border: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--text-primary);
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-elevated);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--text-secondary);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+
+        .modal-header {
+            background: var(--bg-elevated);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .modal-body {
+            padding: 1.25rem;
+        }
+
+        .modal-footer {
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+
+        /* Exercise Input */
+        .exercise-input-card {
+            background: var(--bg-elevated);
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .exercise-input-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .delete-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* Log View */
+        .log-exercise-card {
+            background: var(--bg-elevated);
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .log-exercise-header {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .log-exercise-target {
+            font-weight: 400;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .set-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .set-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            min-width: 45px;
+            color: var(--text-secondary);
+        }
+
+        .set-input {
+            width: 65px;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .set-input:focus {
+            outline: none;
+            border-color: var(--text-secondary);
+        }
+
+        .set-separator {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* History */
+        .history-card {
+            background: var(--bg-card);
+            margin-bottom: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .history-header {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-date {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .history-workout-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .history-type {
+            font-size: 0.65rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.25rem 0.5rem;
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+        }
+
+        .history-body {
+            padding: 1rem;
+        }
+
+        .history-exercise {
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            padding-left: 0.75rem;
+            border-left: 2px solid var(--text-muted);
+        }
+
+        .history-exercise strong {
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Custom Workout Card */
+        .custom-card {
+            background: var(--bg-card);
+            margin-bottom: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .custom-header {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .custom-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .custom-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .custom-badge {
+            font-size: 0.65rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.2rem 0.5rem;
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+        }
+
+        .custom-body {
+            padding: 0.75rem 1rem;
+        }
+
+        .custom-exercise {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.4rem 0;
+            font-size: 0.8rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .custom-exercise:last-child {
+            border-bottom: none;
+        }
+
+        .custom-footer {
+            padding: 0.75rem 1rem;
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <button class="header-back" id="header-back" onclick="goBackToPrograms()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+            Back
+        </button>
+        <div class="logo">FitTrack</div>
+        <div class="header-menu">
+            <span></span>
+            <span></span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Programs Selection View -->
+        <div id="templates-view" class="view active">
+            <div class="page-header">
+                <h2 class="page-title">Training Programs</h2>
+            </div>
+
+            <div class="program-grid">
+                <div class="program-card" onclick="showProgramDetail('ppl')">
+                    <div class="program-card-content">
+                        <div class="program-card-label">Hypertrophy</div>
+                        <div class="program-card-title">Push Pull Legs</div>
+                        <div class="program-card-subtitle">3-Day Split</div>
+                    </div>
+                </div>
+                <div class="program-card" onclick="showProgramDetail('powerbuilding')">
+                    <div class="program-card-content">
+                        <div class="program-card-label">Strength + Size</div>
+                        <div class="program-card-title">5x5 Powerbuilding</div>
+                        <div class="program-card-subtitle">4-Day Upper/Lower</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PPL Program Detail View -->
+        <div id="ppl-detail-view" class="view">
+            <div class="page-header">
+                <h2 class="page-title">Push / Pull / Legs</h2>
+            </div>
+
+            <!-- PUSH Day -->
+            <div class="doc-card">
+                <div class="doc-header">
+                    <div class="doc-header-left">
+                        <span>FitTrack</span>
+                        <span>PPL</span>
+                    </div>
+                    <div class="doc-header-right">
+                        <div class="doc-title">Push / Pull / Legs</div>
+                        <div class="doc-page">1 / 3</div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-row">
+                        <span class="info-label">Focus</span>
+                        <span class="info-value">Chest, Shoulders, Triceps</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Duration</span>
+                        <span class="info-value">45-60 minutes</span>
+                    </div>
+                </div>
+
+                <div class="workout-section">
+                    <div class="section-title">Exercises</div>
+                    <div class="exercise-grid">
+                        <div class="exercise-item">
+                            <div class="exercise-name">1. Bench Press</div>
+                            <div class="exercise-details">4 x 8-10<br>Rest: 90s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">2. Overhead Press</div>
+                            <div class="exercise-details">3 x 8-10<br>Rest: 60s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">3. Incline DB Press</div>
+                            <div class="exercise-details">3 x 10-12<br>Rest: 60s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">4. Lateral Raises</div>
+                            <div class="exercise-details">3 x 12-15<br>Rest: 45s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">5. Tricep Pushdowns</div>
+                            <div class="exercise-details">3 x 10-12<br>Rest: 45s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">6. Overhead Extension</div>
+                            <div class="exercise-details">3 x 10-12<br>Rest: 45s</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="doc-footer">
+                    <div class="doc-footer-left">Week 1</div>
+                    <div class="doc-footer-day">Day 1: Push</div>
+                </div>
+
+                <button class="start-btn" onclick="startWorkout('push')">Start Workout</button>
+            </div>
+
+            <!-- PULL Day -->
+            <div class="doc-card">
+                <div class="doc-header">
+                    <div class="doc-header-left">
+                        <span>FitTrack</span>
+                        <span>PPL</span>
+                    </div>
+                    <div class="doc-header-right">
+                        <div class="doc-title">Push / Pull / Legs</div>
+                        <div class="doc-page">2 / 3</div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-row">
+                        <span class="info-label">Focus</span>
+                        <span class="info-value">Back, Biceps, Rear Delts</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Duration</span>
+                        <span class="info-value">45-60 minutes</span>
+                    </div>
+                </div>
+
+                <div class="workout-section">
+                    <div class="section-title">Exercises</div>
+                    <div class="exercise-grid">
+                        <div class="exercise-item">
+                            <div class="exercise-name">1. Deadlift</div>
+                            <div class="exercise-details">4 x 5-6<br>Rest: 120s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">2. Pull-ups</div>
+                            <div class="exercise-details">4 x 8-10<br>Rest: 90s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">3. Barbell Rows</div>
+                            <div class="exercise-details">3 x 8-10<br>Rest: 60s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">4. Face Pulls</div>
+                            <div class="exercise-details">3 x 15-20<br>Rest: 45s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">5. Barbell Curls</div>
+                            <div class="exercise-details">3 x 10-12<br>Rest: 45s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">6. Hammer Curls</div>
+                            <div class="exercise-details">3 x 10-12<br>Rest: 45s</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="doc-footer">
+                    <div class="doc-footer-left">Week 1</div>
+                    <div class="doc-footer-day">Day 2: Pull</div>
+                </div>
+
+                <button class="start-btn" onclick="startWorkout('pull')">Start Workout</button>
+            </div>
+
+            <!-- LEGS Day -->
+            <div class="doc-card">
+                <div class="doc-header">
+                    <div class="doc-header-left">
+                        <span>FitTrack</span>
+                        <span>PPL</span>
+                    </div>
+                    <div class="doc-header-right">
+                        <div class="doc-title">Push / Pull / Legs</div>
+                        <div class="doc-page">3 / 3</div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-row">
+                        <span class="info-label">Focus</span>
+                        <span class="info-value">Quads, Hamstrings, Glutes, Calves</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Duration</span>
+                        <span class="info-value">50-65 minutes</span>
+                    </div>
+                </div>
+
+                <div class="workout-section">
+                    <div class="section-title">Exercises</div>
+                    <div class="exercise-grid">
+                        <div class="exercise-item">
+                            <div class="exercise-name">1. Squats</div>
+                            <div class="exercise-details">4 x 6-8<br>Rest: 120s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">2. Romanian Deadlift</div>
+                            <div class="exercise-details">3 x 8-10<br>Rest: 90s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">3. Leg Press</div>
+                            <div class="exercise-details">3 x 10-12<br>Rest: 60s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">4. Leg Curls</div>
+                            <div class="exercise-details">3 x 10-12<br>Rest: 45s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">5. Leg Extensions</div>
+                            <div class="exercise-details">3 x 12-15<br>Rest: 45s</div>
+                        </div>
+                        <div class="exercise-item">
+                            <div class="exercise-name">6. Calf Raises</div>
+                            <div class="exercise-details">4 x 15-20<br>Rest: 30s</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="doc-footer">
+                    <div class="doc-footer-left">Week 1</div>
+                    <div class="doc-footer-day">Day 3: Legs</div>
+                </div>
+
+                <button class="start-btn" onclick="startWorkout('legs')">Start Workout</button>
+            </div>
+        </div>
+
+        <!-- 5x5 Powerbuilding Program Detail View -->
+        <div id="powerbuilding-detail-view" class="view">
+            <div class="page-header">
+                <h2 class="page-title">5x5 Powerbuilding</h2>
+            </div>
+
+            <!-- Week Selector -->
+            <div class="week-selector">
+                <button class="week-btn active" onclick="selectWeek(1)">Week 1</button>
+                <button class="week-btn" onclick="selectWeek(2)">Week 2</button>
+            </div>
+
+            <!-- Week 1 Content -->
+            <div id="powerbuilding-week-1" class="week-content active">
+                <!-- Day 1: Upper A -->
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <div class="doc-header-left">
+                            <span>5x5 Powerbuilding</span>
+                        </div>
+                        <div class="doc-header-right">
+                            <div class="doc-title">Upper A</div>
+                            <div class="doc-page">1 / 4</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="info-label">Focus</span>
+                            <span class="info-value">Bench Press strength + upper body hypertrophy</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Duration</span>
+                            <span class="info-value">60-75 minutes</span>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Main Lifts (5x5)</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">1. Bench Press</div>
+                                <div class="exercise-details">5 x 5<br>Rest: 3 min</div>
+                                <div class="exercise-note">Add 2.5lbs each session</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">2. Barbell Row</div>
+                                <div class="exercise-details">5 x 5<br>Rest: 3 min</div>
+                                <div class="exercise-note">Add 2.5lbs each session</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Accessories</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">3. Incline DB Press</div>
+                                <div class="exercise-details">3 x 10-12<br>Rest: 90s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">4. Lat Pulldown</div>
+                                <div class="exercise-details">3 x 10-12<br>Rest: 90s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">5. Lateral Raises</div>
+                                <div class="exercise-details">3 x 15-20<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">6. Tricep Pushdowns</div>
+                                <div class="exercise-details">3 x 12-15<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">7. Barbell Curls</div>
+                                <div class="exercise-details">3 x 10-12<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">8. Face Pulls</div>
+                                <div class="exercise-details">3 x 15-20<br>Rest: 60s</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-footer">
+                        <div class="doc-footer-left">Week 1</div>
+                        <div class="doc-footer-day">Day 1: Upper A</div>
+                    </div>
+
+                    <button class="start-btn" onclick="startWorkout('pb_w1_upper_a')">Start Workout</button>
+                </div>
+
+                <!-- Day 2: Lower A -->
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <div class="doc-header-left">
+                            <span>5x5 Powerbuilding</span>
+                        </div>
+                        <div class="doc-header-right">
+                            <div class="doc-title">Lower A</div>
+                            <div class="doc-page">2 / 4</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="info-label">Focus</span>
+                            <span class="info-value">Squat strength + lower body hypertrophy</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Duration</span>
+                            <span class="info-value">60-75 minutes</span>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Main Lift (5x5)</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">1. Barbell Squat</div>
+                                <div class="exercise-details">5 x 5<br>Rest: 3-5 min</div>
+                                <div class="exercise-note">Add 5lbs each session</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Accessories</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">2. Romanian Deadlift</div>
+                                <div class="exercise-details">3 x 8-10<br>Rest: 2 min</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">3. Leg Press</div>
+                                <div class="exercise-details">3 x 10-12<br>Rest: 90s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">4. Leg Curls</div>
+                                <div class="exercise-details">3 x 12-15<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">5. Leg Extensions</div>
+                                <div class="exercise-details">3 x 12-15<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">6. Calf Raises</div>
+                                <div class="exercise-details">4 x 15-20<br>Rest: 45s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">7. Ab Wheel Rollouts</div>
+                                <div class="exercise-details">3 x 10-15<br>Rest: 60s</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-footer">
+                        <div class="doc-footer-left">Week 1</div>
+                        <div class="doc-footer-day">Day 2: Lower A</div>
+                    </div>
+
+                    <button class="start-btn" onclick="startWorkout('pb_w1_lower_a')">Start Workout</button>
+                </div>
+
+                <!-- Day 3: Upper B -->
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <div class="doc-header-left">
+                            <span>5x5 Powerbuilding</span>
+                        </div>
+                        <div class="doc-header-right">
+                            <div class="doc-title">Upper B</div>
+                            <div class="doc-page">3 / 4</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="info-label">Focus</span>
+                            <span class="info-value">Overhead Press strength + upper body hypertrophy</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Duration</span>
+                            <span class="info-value">60-75 minutes</span>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Main Lifts (5x5)</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">1. Overhead Press</div>
+                                <div class="exercise-details">5 x 5<br>Rest: 3 min</div>
+                                <div class="exercise-note">Add 2.5lbs each session</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">2. Weighted Pull-ups</div>
+                                <div class="exercise-details">5 x 5<br>Rest: 3 min</div>
+                                <div class="exercise-note">Add weight when completing all reps</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Accessories</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">3. Close Grip Bench</div>
+                                <div class="exercise-details">3 x 8-10<br>Rest: 90s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">4. Cable Rows</div>
+                                <div class="exercise-details">3 x 10-12<br>Rest: 90s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">5. Dumbbell Flyes</div>
+                                <div class="exercise-details">3 x 12-15<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">6. Rear Delt Flyes</div>
+                                <div class="exercise-details">3 x 15-20<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">7. Hammer Curls</div>
+                                <div class="exercise-details">3 x 10-12<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">8. Overhead Extensions</div>
+                                <div class="exercise-details">3 x 12-15<br>Rest: 60s</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-footer">
+                        <div class="doc-footer-left">Week 1</div>
+                        <div class="doc-footer-day">Day 3: Upper B</div>
+                    </div>
+
+                    <button class="start-btn" onclick="startWorkout('pb_w1_upper_b')">Start Workout</button>
+                </div>
+
+                <!-- Day 4: Lower B -->
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <div class="doc-header-left">
+                            <span>5x5 Powerbuilding</span>
+                        </div>
+                        <div class="doc-header-right">
+                            <div class="doc-title">Lower B</div>
+                            <div class="doc-page">4 / 4</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="info-label">Focus</span>
+                            <span class="info-value">Deadlift strength + lower body hypertrophy</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Duration</span>
+                            <span class="info-value">60-75 minutes</span>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Main Lift (5x5)</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">1. Deadlift</div>
+                                <div class="exercise-details">5 x 5<br>Rest: 3-5 min</div>
+                                <div class="exercise-note">Add 5lbs each session</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Accessories</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">2. Front Squat</div>
+                                <div class="exercise-details">3 x 6-8<br>Rest: 2 min</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">3. Bulgarian Split Squat</div>
+                                <div class="exercise-details">3 x 10 each<br>Rest: 90s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">4. Good Mornings</div>
+                                <div class="exercise-details">3 x 10-12<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">5. Hip Thrusts</div>
+                                <div class="exercise-details">3 x 12-15<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">6. Calf Raises</div>
+                                <div class="exercise-details">4 x 15-20<br>Rest: 45s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">7. Hanging Leg Raises</div>
+                                <div class="exercise-details">3 x 10-15<br>Rest: 60s</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-footer">
+                        <div class="doc-footer-left">Week 1</div>
+                        <div class="doc-footer-day">Day 4: Lower B</div>
+                    </div>
+
+                    <button class="start-btn" onclick="startWorkout('pb_w1_lower_b')">Start Workout</button>
+                </div>
+            </div>
+
+            <!-- Week 2 Content (Progressive Overload) -->
+            <div id="powerbuilding-week-2" class="week-content">
+                <!-- Day 1: Upper A - Week 2 -->
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <div class="doc-header-left">
+                            <span>5x5 Powerbuilding</span>
+                        </div>
+                        <div class="doc-header-right">
+                            <div class="doc-title">Upper A</div>
+                            <div class="doc-page">1 / 4</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="info-label">Focus</span>
+                            <span class="info-value">Bench Press strength + upper body hypertrophy</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Progress</span>
+                            <span class="info-value">+2.5lbs on main lifts from Week 1</span>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Main Lifts (5x5)</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">1. Bench Press</div>
+                                <div class="exercise-details">5 x 5<br>Rest: 3 min</div>
+                                <div class="exercise-note">+2.5lbs from last week</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">2. Barbell Row</div>
+                                <div class="exercise-details">5 x 5<br>Rest: 3 min</div>
+                                <div class="exercise-note">+2.5lbs from last week</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Accessories</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">3. Incline DB Press</div>
+                                <div class="exercise-details">3 x 12<br>Rest: 90s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">4. Lat Pulldown</div>
+                                <div class="exercise-details">3 x 12<br>Rest: 90s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">5. Lateral Raises</div>
+                                <div class="exercise-details">4 x 15-20<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">6. Tricep Pushdowns</div>
+                                <div class="exercise-details">3 x 15<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">7. Barbell Curls</div>
+                                <div class="exercise-details">3 x 12<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">8. Face Pulls</div>
+                                <div class="exercise-details">3 x 20<br>Rest: 60s</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-footer">
+                        <div class="doc-footer-left">Week 2</div>
+                        <div class="doc-footer-day">Day 1: Upper A</div>
+                    </div>
+
+                    <button class="start-btn" onclick="startWorkout('pb_w2_upper_a')">Start Workout</button>
+                </div>
+
+                <!-- Day 2: Lower A - Week 2 -->
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <div class="doc-header-left">
+                            <span>5x5 Powerbuilding</span>
+                        </div>
+                        <div class="doc-header-right">
+                            <div class="doc-title">Lower A</div>
+                            <div class="doc-page">2 / 4</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="info-label">Focus</span>
+                            <span class="info-value">Squat strength + lower body hypertrophy</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Progress</span>
+                            <span class="info-value">+5lbs on squat from Week 1</span>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Main Lift (5x5)</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">1. Barbell Squat</div>
+                                <div class="exercise-details">5 x 5<br>Rest: 3-5 min</div>
+                                <div class="exercise-note">+5lbs from last week</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Accessories</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">2. Romanian Deadlift</div>
+                                <div class="exercise-details">3 x 10<br>Rest: 2 min</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">3. Leg Press</div>
+                                <div class="exercise-details">3 x 12<br>Rest: 90s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">4. Leg Curls</div>
+                                <div class="exercise-details">3 x 15<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">5. Leg Extensions</div>
+                                <div class="exercise-details">3 x 15<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">6. Calf Raises</div>
+                                <div class="exercise-details">4 x 20<br>Rest: 45s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">7. Ab Wheel Rollouts</div>
+                                <div class="exercise-details">3 x 12-15<br>Rest: 60s</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-footer">
+                        <div class="doc-footer-left">Week 2</div>
+                        <div class="doc-footer-day">Day 2: Lower A</div>
+                    </div>
+
+                    <button class="start-btn" onclick="startWorkout('pb_w2_lower_a')">Start Workout</button>
+                </div>
+
+                <!-- Day 3: Upper B - Week 2 -->
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <div class="doc-header-left">
+                            <span>5x5 Powerbuilding</span>
+                        </div>
+                        <div class="doc-header-right">
+                            <div class="doc-title">Upper B</div>
+                            <div class="doc-page">3 / 4</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="info-label">Focus</span>
+                            <span class="info-value">Overhead Press strength + upper body hypertrophy</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Progress</span>
+                            <span class="info-value">+2.5lbs on main lifts from Week 1</span>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Main Lifts (5x5)</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">1. Overhead Press</div>
+                                <div class="exercise-details">5 x 5<br>Rest: 3 min</div>
+                                <div class="exercise-note">+2.5lbs from last week</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">2. Weighted Pull-ups</div>
+                                <div class="exercise-details">5 x 5<br>Rest: 3 min</div>
+                                <div class="exercise-note">Add weight if all reps completed</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Accessories</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">3. Close Grip Bench</div>
+                                <div class="exercise-details">3 x 10<br>Rest: 90s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">4. Cable Rows</div>
+                                <div class="exercise-details">3 x 12<br>Rest: 90s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">5. Dumbbell Flyes</div>
+                                <div class="exercise-details">3 x 15<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">6. Rear Delt Flyes</div>
+                                <div class="exercise-details">3 x 20<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">7. Hammer Curls</div>
+                                <div class="exercise-details">3 x 12<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">8. Overhead Extensions</div>
+                                <div class="exercise-details">3 x 15<br>Rest: 60s</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-footer">
+                        <div class="doc-footer-left">Week 2</div>
+                        <div class="doc-footer-day">Day 3: Upper B</div>
+                    </div>
+
+                    <button class="start-btn" onclick="startWorkout('pb_w2_upper_b')">Start Workout</button>
+                </div>
+
+                <!-- Day 4: Lower B - Week 2 -->
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <div class="doc-header-left">
+                            <span>5x5 Powerbuilding</span>
+                        </div>
+                        <div class="doc-header-right">
+                            <div class="doc-title">Lower B</div>
+                            <div class="doc-page">4 / 4</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="info-label">Focus</span>
+                            <span class="info-value">Deadlift strength + lower body hypertrophy</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Progress</span>
+                            <span class="info-value">+5lbs on deadlift from Week 1</span>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Main Lift (5x5)</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">1. Deadlift</div>
+                                <div class="exercise-details">5 x 5<br>Rest: 3-5 min</div>
+                                <div class="exercise-note">+5lbs from last week</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workout-section">
+                        <div class="section-title">Accessories</div>
+                        <div class="exercise-grid">
+                            <div class="exercise-item">
+                                <div class="exercise-name">2. Front Squat</div>
+                                <div class="exercise-details">3 x 8<br>Rest: 2 min</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">3. Bulgarian Split Squat</div>
+                                <div class="exercise-details">3 x 12 each<br>Rest: 90s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">4. Good Mornings</div>
+                                <div class="exercise-details">3 x 12<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">5. Hip Thrusts</div>
+                                <div class="exercise-details">3 x 15<br>Rest: 60s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">6. Calf Raises</div>
+                                <div class="exercise-details">4 x 20<br>Rest: 45s</div>
+                            </div>
+                            <div class="exercise-item">
+                                <div class="exercise-name">7. Hanging Leg Raises</div>
+                                <div class="exercise-details">3 x 12-15<br>Rest: 60s</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-footer">
+                        <div class="doc-footer-left">Week 2</div>
+                        <div class="doc-footer-day">Day 4: Lower B</div>
+                    </div>
+
+                    <button class="start-btn" onclick="startWorkout('pb_w2_lower_b')">Start Workout</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Workouts View -->
+        <div id="custom-view" class="view">
+            <div class="page-header">
+                <h2 class="page-title">Custom Workouts</h2>
+                <button class="btn btn-primary btn-sm" onclick="openCreateWorkoutModal()">+ New</button>
+            </div>
+
+            <div id="custom-workouts-list"></div>
+        </div>
+
+        <!-- Log Workout View -->
+        <div id="log-view" class="view">
+            <div class="page-header">
+                <h2 class="page-title">Log Workout</h2>
+            </div>
+
+            <div id="workout-log-content">
+                <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    <p>Select a workout from Training Programs or Custom Workouts to start logging</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- History View -->
+        <div id="history-view" class="view">
+            <div class="page-header">
+                <h2 class="page-title">Workout History</h2>
+            </div>
+
+            <div id="history-list"></div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav>
+        <button class="active" onclick="showView('templates')">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+            Programs
+        </button>
+        <button onclick="showView('custom')">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+            Custom
+        </button>
+        <button onclick="showView('log')">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            Log
+        </button>
+        <button onclick="showView('history')">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            History
+        </button>
+    </nav>
+
+    <!-- Create Workout Modal -->
+    <div id="create-workout-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Create Workout</h3>
+                <button class="modal-close" onclick="closeModal('create-workout-modal')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Workout Name</label>
+                    <input type="text" id="workout-name" class="form-input" placeholder="e.g., Upper Body A">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Exercises</label>
+                    <div id="exercise-inputs"></div>
+                    <button class="btn btn-outline btn-sm" onclick="addExerciseInput()" style="margin-top: 0.5rem; width: 100%;">+ Add Exercise</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('create-workout-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveCustomWorkout()">Save Workout</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Preset workout templates
+        const presetWorkouts = {
+            // PPL Workouts
+            push: {
+                name: 'Push Workout',
+                type: 'push',
+                program: 'PPL',
+                exercises: [
+                    { name: 'Bench Press', sets: 4, reps: '8-10' },
+                    { name: 'Overhead Press', sets: 3, reps: '8-10' },
+                    { name: 'Incline DB Press', sets: 3, reps: '10-12' },
+                    { name: 'Lateral Raises', sets: 3, reps: '12-15' },
+                    { name: 'Tricep Pushdowns', sets: 3, reps: '10-12' },
+                    { name: 'Overhead Extension', sets: 3, reps: '10-12' }
+                ]
+            },
+            pull: {
+                name: 'Pull Workout',
+                type: 'pull',
+                program: 'PPL',
+                exercises: [
+                    { name: 'Deadlift', sets: 4, reps: '5-6' },
+                    { name: 'Pull-ups / Lat Pulldown', sets: 4, reps: '8-10' },
+                    { name: 'Barbell Rows', sets: 3, reps: '8-10' },
+                    { name: 'Face Pulls', sets: 3, reps: '15-20' },
+                    { name: 'Barbell Curls', sets: 3, reps: '10-12' },
+                    { name: 'Hammer Curls', sets: 3, reps: '10-12' }
+                ]
+            },
+            legs: {
+                name: 'Legs Workout',
+                type: 'legs',
+                program: 'PPL',
+                exercises: [
+                    { name: 'Squats', sets: 4, reps: '6-8' },
+                    { name: 'Romanian Deadlift', sets: 3, reps: '8-10' },
+                    { name: 'Leg Press', sets: 3, reps: '10-12' },
+                    { name: 'Leg Curls', sets: 3, reps: '10-12' },
+                    { name: 'Leg Extensions', sets: 3, reps: '12-15' },
+                    { name: 'Calf Raises', sets: 4, reps: '15-20' }
+                ]
+            },
+            // 5x5 Powerbuilding Week 1
+            pb_w1_upper_a: {
+                name: 'Upper A',
+                type: 'upper',
+                program: '5x5 Powerbuilding - Week 1',
+                exercises: [
+                    { name: 'Bench Press', sets: 5, reps: '5' },
+                    { name: 'Barbell Row', sets: 5, reps: '5' },
+                    { name: 'Incline DB Press', sets: 3, reps: '10-12' },
+                    { name: 'Lat Pulldown', sets: 3, reps: '10-12' },
+                    { name: 'Lateral Raises', sets: 3, reps: '15-20' },
+                    { name: 'Tricep Pushdowns', sets: 3, reps: '12-15' },
+                    { name: 'Barbell Curls', sets: 3, reps: '10-12' },
+                    { name: 'Face Pulls', sets: 3, reps: '15-20' }
+                ]
+            },
+            pb_w1_lower_a: {
+                name: 'Lower A',
+                type: 'lower',
+                program: '5x5 Powerbuilding - Week 1',
+                exercises: [
+                    { name: 'Barbell Squat', sets: 5, reps: '5' },
+                    { name: 'Romanian Deadlift', sets: 3, reps: '8-10' },
+                    { name: 'Leg Press', sets: 3, reps: '10-12' },
+                    { name: 'Leg Curls', sets: 3, reps: '12-15' },
+                    { name: 'Leg Extensions', sets: 3, reps: '12-15' },
+                    { name: 'Calf Raises', sets: 4, reps: '15-20' },
+                    { name: 'Ab Wheel Rollouts', sets: 3, reps: '10-15' }
+                ]
+            },
+            pb_w1_upper_b: {
+                name: 'Upper B',
+                type: 'upper',
+                program: '5x5 Powerbuilding - Week 1',
+                exercises: [
+                    { name: 'Overhead Press', sets: 5, reps: '5' },
+                    { name: 'Weighted Pull-ups', sets: 5, reps: '5' },
+                    { name: 'Close Grip Bench', sets: 3, reps: '8-10' },
+                    { name: 'Cable Rows', sets: 3, reps: '10-12' },
+                    { name: 'Dumbbell Flyes', sets: 3, reps: '12-15' },
+                    { name: 'Rear Delt Flyes', sets: 3, reps: '15-20' },
+                    { name: 'Hammer Curls', sets: 3, reps: '10-12' },
+                    { name: 'Overhead Extensions', sets: 3, reps: '12-15' }
+                ]
+            },
+            pb_w1_lower_b: {
+                name: 'Lower B',
+                type: 'lower',
+                program: '5x5 Powerbuilding - Week 1',
+                exercises: [
+                    { name: 'Deadlift', sets: 5, reps: '5' },
+                    { name: 'Front Squat', sets: 3, reps: '6-8' },
+                    { name: 'Bulgarian Split Squat', sets: 3, reps: '10 each' },
+                    { name: 'Good Mornings', sets: 3, reps: '10-12' },
+                    { name: 'Hip Thrusts', sets: 3, reps: '12-15' },
+                    { name: 'Calf Raises', sets: 4, reps: '15-20' },
+                    { name: 'Hanging Leg Raises', sets: 3, reps: '10-15' }
+                ]
+            },
+            // 5x5 Powerbuilding Week 2
+            pb_w2_upper_a: {
+                name: 'Upper A',
+                type: 'upper',
+                program: '5x5 Powerbuilding - Week 2',
+                exercises: [
+                    { name: 'Bench Press', sets: 5, reps: '5' },
+                    { name: 'Barbell Row', sets: 5, reps: '5' },
+                    { name: 'Incline DB Press', sets: 3, reps: '12' },
+                    { name: 'Lat Pulldown', sets: 3, reps: '12' },
+                    { name: 'Lateral Raises', sets: 4, reps: '15-20' },
+                    { name: 'Tricep Pushdowns', sets: 3, reps: '15' },
+                    { name: 'Barbell Curls', sets: 3, reps: '12' },
+                    { name: 'Face Pulls', sets: 3, reps: '20' }
+                ]
+            },
+            pb_w2_lower_a: {
+                name: 'Lower A',
+                type: 'lower',
+                program: '5x5 Powerbuilding - Week 2',
+                exercises: [
+                    { name: 'Barbell Squat', sets: 5, reps: '5' },
+                    { name: 'Romanian Deadlift', sets: 3, reps: '10' },
+                    { name: 'Leg Press', sets: 3, reps: '12' },
+                    { name: 'Leg Curls', sets: 3, reps: '15' },
+                    { name: 'Leg Extensions', sets: 3, reps: '15' },
+                    { name: 'Calf Raises', sets: 4, reps: '20' },
+                    { name: 'Ab Wheel Rollouts', sets: 3, reps: '12-15' }
+                ]
+            },
+            pb_w2_upper_b: {
+                name: 'Upper B',
+                type: 'upper',
+                program: '5x5 Powerbuilding - Week 2',
+                exercises: [
+                    { name: 'Overhead Press', sets: 5, reps: '5' },
+                    { name: 'Weighted Pull-ups', sets: 5, reps: '5' },
+                    { name: 'Close Grip Bench', sets: 3, reps: '10' },
+                    { name: 'Cable Rows', sets: 3, reps: '12' },
+                    { name: 'Dumbbell Flyes', sets: 3, reps: '15' },
+                    { name: 'Rear Delt Flyes', sets: 3, reps: '20' },
+                    { name: 'Hammer Curls', sets: 3, reps: '12' },
+                    { name: 'Overhead Extensions', sets: 3, reps: '15' }
+                ]
+            },
+            pb_w2_lower_b: {
+                name: 'Lower B',
+                type: 'lower',
+                program: '5x5 Powerbuilding - Week 2',
+                exercises: [
+                    { name: 'Deadlift', sets: 5, reps: '5' },
+                    { name: 'Front Squat', sets: 3, reps: '8' },
+                    { name: 'Bulgarian Split Squat', sets: 3, reps: '12 each' },
+                    { name: 'Good Mornings', sets: 3, reps: '12' },
+                    { name: 'Hip Thrusts', sets: 3, reps: '15' },
+                    { name: 'Calf Raises', sets: 4, reps: '20' },
+                    { name: 'Hanging Leg Raises', sets: 3, reps: '12-15' }
+                ]
+            }
+        };
+
+        // State
+        let currentWorkout = null;
+        let currentProgramView = null;
+        let currentWeek = 1;
+        let exerciseInputCount = 0;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCustomWorkouts();
+            renderHistory();
+            addExerciseInput();
+        });
+
+        // Week selector
+        function selectWeek(week) {
+            currentWeek = week;
+            document.querySelectorAll('.week-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i + 1 === week);
+            });
+            document.querySelectorAll('.week-content').forEach((content, i) => {
+                content.classList.toggle('active', i + 1 === week);
+            });
+        }
+
+        // Program navigation
+        function showProgramDetail(program) {
+            document.getElementById('templates-view').classList.remove('active');
+            document.getElementById(`${program}-detail-view`).classList.add('active');
+            document.getElementById('header-back').classList.add('visible');
+            currentProgramView = program;
+
+            if (program === 'powerbuilding') {
+                selectWeek(1);
+            }
+        }
+
+        function goBackToPrograms() {
+            if (currentProgramView) {
+                document.getElementById(`${currentProgramView}-detail-view`).classList.remove('active');
+                document.getElementById('templates-view').classList.add('active');
+                document.getElementById('header-back').classList.remove('visible');
+                currentProgramView = null;
+            }
+        }
+
+        // Navigation
+        function showView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+
+            if (viewName === 'templates') {
+                document.getElementById('header-back').classList.remove('visible');
+                currentProgramView = null;
+            }
+
+            document.getElementById(`${viewName}-view`).classList.add('active');
+            document.querySelectorAll('nav button')[['templates', 'custom', 'log', 'history'].indexOf(viewName)].classList.add('active');
+
+            if (viewName === 'history') renderHistory();
+            if (viewName === 'custom') renderCustomWorkouts();
+        }
+
+        // Modal functions
+        function openCreateWorkoutModal() {
+            document.getElementById('workout-name').value = '';
+            document.getElementById('exercise-inputs').innerHTML = '';
+            exerciseInputCount = 0;
+            addExerciseInput();
+            document.getElementById('create-workout-modal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Exercise input management
+        function addExerciseInput() {
+            exerciseInputCount++;
+            const container = document.getElementById('exercise-inputs');
+            const div = document.createElement('div');
+            div.className = 'exercise-input-card';
+            div.id = `exercise-input-${exerciseInputCount}`;
+            div.innerHTML = `
+                <div class="exercise-input-header">
+                    <div class="form-group" style="flex: 1; margin-bottom: 0; margin-right: 0.5rem;">
+                        <input type="text" class="form-input exercise-name-input" placeholder="Exercise name">
+                    </div>
+                    <button class="delete-btn" onclick="removeExerciseInput(${exerciseInputCount})">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Sets</label>
+                        <input type="number" class="form-input exercise-sets-input" placeholder="3" min="1">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Reps</label>
+                        <input type="text" class="form-input exercise-reps-input" placeholder="8-10">
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeExerciseInput(id) {
+            document.getElementById(`exercise-input-${id}`)?.remove();
+        }
+
+        // Custom workout management
+        function getCustomWorkouts() {
+            return JSON.parse(localStorage.getItem('customWorkouts') || '[]');
+        }
+
+        function saveCustomWorkouts(workouts) {
+            localStorage.setItem('customWorkouts', JSON.stringify(workouts));
+        }
+
+        function saveCustomWorkout() {
+            const name = document.getElementById('workout-name').value.trim();
+            if (!name) { alert('Please enter a workout name'); return; }
+
+            const exercises = [];
+            document.querySelectorAll('#exercise-inputs .exercise-input-card').forEach(input => {
+                const exerciseName = input.querySelector('.exercise-name-input').value.trim();
+                const sets = parseInt(input.querySelector('.exercise-sets-input').value) || 3;
+                const reps = input.querySelector('.exercise-reps-input').value.trim() || '10';
+                if (exerciseName) exercises.push({ name: exerciseName, sets, reps });
+            });
+
+            if (exercises.length === 0) { alert('Please add at least one exercise'); return; }
+
+            const workouts = getCustomWorkouts();
+            workouts.push({ id: Date.now(), name, type: 'custom', exercises });
+            saveCustomWorkouts(workouts);
+            closeModal('create-workout-modal');
+            renderCustomWorkouts();
+        }
+
+        function deleteCustomWorkout(id) {
+            if (confirm('Delete this workout?')) {
+                saveCustomWorkouts(getCustomWorkouts().filter(w => w.id !== id));
+                renderCustomWorkouts();
+            }
+        }
+
+        function renderCustomWorkouts() {
+            const container = document.getElementById('custom-workouts-list');
+            const workouts = getCustomWorkouts();
+
+            if (workouts.length === 0) {
+                container.innerHTML = `<div class="empty-state"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg><p>No custom workouts yet. Create one to get started!</p></div>`;
+                return;
+            }
+
+            container.innerHTML = workouts.map(w => `
+                <div class="custom-card">
+                    <div class="custom-header">
+                        <span class="custom-title">${w.name}</span>
+                        <div class="custom-actions">
+                            <span class="custom-badge">Custom</span>
+                            <button class="delete-btn" onclick="deleteCustomWorkout(${w.id})">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="custom-body">${w.exercises.map(e => `<div class="custom-exercise"><span>${e.name}</span><span style="color:var(--text-muted);">${e.sets} x ${e.reps}</span></div>`).join('')}</div>
+                    <div class="custom-footer"><button class="start-btn" style="width:100%;margin:0;" onclick="startWorkout('custom',${w.id})">Start Workout</button></div>
+                </div>
+            `).join('');
+        }
+
+        // Workout logging
+        function startWorkout(type, customId = null) {
+            let workout = type === 'custom' ? getCustomWorkouts().find(w => w.id === customId) : { ...presetWorkouts[type] };
+            if (!workout) { alert('Workout not found'); return; }
+            currentWorkout = { ...workout };
+            renderLogView();
+            showView('log');
+        }
+
+        function renderLogView() {
+            const container = document.getElementById('workout-log-content');
+            if (!currentWorkout) {
+                container.innerHTML = `<div class="empty-state"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg><p>Select a workout from Training Programs or Custom Workouts to start logging</p></div>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <div class="doc-header-left"><span>Logging</span>${currentWorkout.program ? `<span>${currentWorkout.program}</span>` : ''}</div>
+                        <div class="doc-header-right"><div class="doc-title">${currentWorkout.name}</div></div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-row"><span class="info-label">Type</span><span class="info-value">${currentWorkout.type.toUpperCase()}</span></div>
+                        <div class="info-row"><span class="info-label">Date</span><span class="info-value"><input type="date" id="workout-date" class="form-input" style="background:transparent;border:none;color:var(--text-primary);padding:0;font-size:0.8rem;" value="${new Date().toISOString().split('T')[0]}"></span></div>
+                    </div>
+                    <div class="workout-section">
+                        <div class="section-title">Log Your Sets</div>
+                        ${currentWorkout.exercises.map((ex, i) => `
+                            <div class="log-exercise-card">
+                                <div class="log-exercise-header">${ex.name} <span class="log-exercise-target">(Target: ${ex.sets} x ${ex.reps})</span></div>
+                                ${Array.from({length: ex.sets}, (_, j) => `
+                                    <div class="set-row">
+                                        <span class="set-label">Set ${j+1}</span>
+                                        <input type="number" placeholder="lbs" class="set-input weight-input" data-exercise="${i}" data-set="${j}">
+                                        <span class="set-separator">x</span>
+                                        <input type="number" placeholder="reps" class="set-input reps-input" data-exercise="${i}" data-set="${j}">
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="start-btn" onclick="saveWorkoutLog()">Complete Workout</button>
+                </div>
+            `;
+        }
+
+        function saveWorkoutLog() {
+            const date = document.getElementById('workout-date').value;
+            if (!date) { alert('Please select a date'); return; }
+
+            const loggedExercises = currentWorkout.exercises.map((ex, i) => ({
+                name: ex.name,
+                targetReps: ex.reps,
+                sets: Array.from({length: ex.sets}, (_, j) => ({
+                    weight: parseFloat(document.querySelector(`.weight-input[data-exercise="${i}"][data-set="${j}"]`).value) || 0,
+                    reps: parseInt(document.querySelector(`.reps-input[data-exercise="${i}"][data-set="${j}"]`).value) || 0
+                }))
+            }));
+
+            const history = getWorkoutHistory();
+            history.unshift({ id: Date.now(), date, workoutName: currentWorkout.name, workoutType: currentWorkout.type, program: currentWorkout.program || 'Custom', exercises: loggedExercises });
+            saveWorkoutHistory(history);
+            currentWorkout = null;
+            alert('Workout saved!');
+            renderLogView();
+            showView('history');
+        }
+
+        // History
+        function getWorkoutHistory() { return JSON.parse(localStorage.getItem('workoutHistory') || '[]'); }
+        function saveWorkoutHistory(history) { localStorage.setItem('workoutHistory', JSON.stringify(history)); }
+
+        function deleteHistoryEntry(id) {
+            if (confirm('Delete this entry?')) {
+                saveWorkoutHistory(getWorkoutHistory().filter(h => h.id !== id));
+                renderHistory();
+            }
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-list');
+            const history = getWorkoutHistory();
+
+            if (history.length === 0) {
+                container.innerHTML = `<div class="empty-state"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg><p>No workout history yet. Complete a workout to see it here!</p></div>`;
+                return;
+            }
+
+            container.innerHTML = history.map(e => `
+                <div class="history-card">
+                    <div class="history-header">
+                        <div><div class="history-date">${formatDate(e.date)}</div><div class="history-workout-name">${e.workoutName}</div></div>
+                        <div style="display:flex;align-items:center;gap:0.5rem;">
+                            <span class="history-type">${e.workoutType}</span>
+                            <button class="delete-btn" onclick="deleteHistoryEntry(${e.id})"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>
+                        </div>
+                    </div>
+                    <div class="history-body">${e.exercises.map(ex => `<div class="history-exercise"><strong>${ex.name}:</strong> ${ex.sets.filter(s => s.weight > 0 || s.reps > 0).map(s => `${s.weight}lbs x ${s.reps}`).join(', ') || 'No data logged'}</div>`).join('')}</div>
+                </div>
+            `).join('');
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+        }
+    </script>
+</body>
+</html>
